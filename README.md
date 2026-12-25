@@ -18,14 +18,21 @@ Components in `src/components/` only render that data.
 
 ## Adding project screenshots and videos
 
-1. Put image files in `public/projects/<project id>/` (for example `public/projects/hirelens/overview.png`).
+1. Put images in `public/images/<project id>/` and videos in `public/videos/<project id>/`.
 2. In `src/data/content.js`, fill that project's `media` field:
-   - `thumbnail`: shown on the card and first in the modal gallery.
-   - `gallery`: extra screenshots, shown only in the modal.
-   - `video`: `{ url, title }`. YouTube, Vimeo, Loom, or a direct .mp4/.webm file is embedded; any other URL appears as a link.
+   - `images`: `[{ src, alt, caption }]`. This one list drives both the card carousel (cross-fades every 5 seconds, loops, pauses on hover) and the enlargeable gallery in the project details.
+   - `video`: `{ src, poster, title }`. A local .mp4/.webm plays in the native player with controls (never autoplays); YouTube, Vimeo, and Loom URLs are embedded. `poster` is also the card image when a project has no screenshots.
 3. Give every image a short, accurate `alt` description.
 
-Projects without media show a labelled illustration, and the gallery and video areas stay hidden.
+Entries whose file does not exist yet are skipped automatically: a card with no loadable image shows its labelled illustration, and a missing video hides the demo section. Adding the file at the listed path is enough to make it appear.
+
+## Scroll-driven sections
+
+Projects and Skills are driven by scroll position (Lenis + GSAP ScrollTrigger, CSS sticky for pinning).
+
+- Section lengths and timing: the `--intro`, `--reveal`, `--hold`, `--panel` numbers in `src/styles/motion.css`.
+- One drawn scene per project: `src/components/scenes/`. As soon as a project's real images load, the screenshot scene replaces its illustration automatically.
+- Reduced motion and very short screens get the static layouts (`ProjectsCarousel.jsx`, `SkillsGrid.jsx`).
 
 ## Deploy
 

@@ -75,6 +75,39 @@ function TrustVault() {
   );
 }
 
+function PoseSense() {
+  // Landmark skeleton (shoulders, elbows, wrists, hips) beside a feature panel.
+  const pts = {
+    head: [110, 44], ls: [88, 74], rs: [132, 74], le: [66, 100], re: [158, 56],
+    lw: [76, 128], rw: [170, 30], lh: [96, 132], rh: [124, 132],
+  };
+  const bones = [['ls', 'rs'], ['ls', 'le'], ['le', 'lw'], ['rs', 're'], ['re', 'rw'], ['ls', 'lh'], ['rs', 'rh'], ['lh', 'rh']];
+  return (
+    <svg viewBox="0 0 320 180" className="pv">
+      <rect x="28" y="14" width="168" height="152" rx="8" className="pv-panel" />
+      <line x1="110" y1="74" x2="110" y2="150" className="pv-wire pv-dash" />
+      {bones.map(([a, b]) => (
+        <line key={a + b} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} className="pv-wire" />
+      ))}
+      <circle cx={pts.head[0]} cy={pts.head[1]} r="13" className="pv-card" />
+      <path d="M 76 92 A 12 12 0 0 0 72 112" className="pv-shackle" />
+      <path d="M 150 64 A 12 12 0 0 1 166 66" className="pv-shackle" />
+      {Object.entries(pts).filter(([k]) => k !== 'head').map(([k, [x, y]]) => (
+        <circle key={k} cx={x} cy={y} r="4" className={k === 're' || k === 'le' ? 'pv-hot pv-pulse' : 'pv-ink-fill'} />
+      ))}
+      <rect x="212" y="30" width="88" height="120" rx="8" className="pv-panel" />
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <rect x="222" y={44 + i * 22} width="34" height="4" rx="2" className="pv-mute" />
+          <rect x="222" y={53 + i * 22} width="68" height="6" rx="3" className="pv-track" />
+          <rect x="222" y={53 + i * 22} width={[58, 44, 62, 36][i]} height="6" rx="3" className="pv-bar" />
+        </g>
+      ))}
+      <rect x="222" y="134" width="44" height="9" rx="4.5" className="pv-card-hot" />
+    </svg>
+  );
+}
+
 function PulseStream() {
   return (
     <svg viewBox="0 0 320 180" className="pv">
@@ -100,7 +133,7 @@ function PulseStream() {
   );
 }
 
-const VISUALS = { causora: Causora, hirelens: HireLens, trustvault: TrustVault, pulsestream: PulseStream };
+const VISUALS = { causora: Causora, hirelens: HireLens, trustvault: TrustVault, posesense: PoseSense, pulsestream: PulseStream };
 
 // `bare` renders just the artwork, for use inside an existing .project-visual frame.
 export default function ProjectVisual({ name, bare = false }) {
