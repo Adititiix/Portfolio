@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import useReducedMotion from '../hooks/useReducedMotion.js';
+import { onBackdropCover } from '../lib/backdrop.js';
 
 const COLORS = {
   blush: [255, 196, 196],
@@ -385,6 +386,7 @@ export default function NeuralBackground() {
     const groups = createOrbitGroups();
     let frame = 0;
     let running = false;
+    let covered = false;
     let scrollY = window.scrollY;
     // Pointer position normalised to -1..1 around the viewport centre, eased toward its target.
     const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
@@ -633,7 +635,7 @@ export default function NeuralBackground() {
     };
 
     const start = () => {
-      if (running || reduced || document.hidden) return;
+      if (running || reduced || covered || document.hidden) return;
       running = true;
       last = 0;
       frame = requestAnimationFrame(loop);
@@ -671,7 +673,16 @@ export default function NeuralBackground() {
     if (reduced) draw(STATIC_TIME);
     else start();
 
+    // While a section fully covers this layer, stop drawing it; it resumes where it left off.
+    const offCover = onBackdropCover((next) => {
+      covered = next;
+      canvas.parentElement.style.visibility = covered ? 'hidden' : '';
+      if (covered) stop();
+      else start();
+    });
+
     return () => {
+      offCover();
       stop();
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);

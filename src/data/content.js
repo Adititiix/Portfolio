@@ -20,37 +20,39 @@ export const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ];
 
-// Optional project media. Leave a field out (or the arrays empty) until real assets exist;
-// cards fall back to a labelled illustration and the modal hides the gallery and video.
-// Put image files in public/projects/<project id>/ and reference them from the site root:
+// Project media lives in one place per project and feeds both the card and the modal:
 //
 //   media: {
-//     thumbnail: { src: '/projects/hirelens/overview.png', alt: 'HireLens AI results screen' },
-//     gallery: [{ src: '/projects/hirelens/upload.png', alt: 'Resume upload screen', caption: 'Resume upload' }],
-//     video: { url: 'https://www.youtube.com/watch?v=VIDEO_ID', title: 'HireLens AI walkthrough' },
+//     // Cycled on the card every 5 seconds, then shown as the enlargeable gallery in the modal.
+//     images: [{ src: '/images/<id>/<file>.png', alt: 'What the screenshot shows', caption: 'Short label' }],
+//     // Shown at the top of the modal with native controls (never autoplays). `poster` is also
+//     // used as the card image when a project has no screenshots.
+//     video: { src: '/videos/<id>/<file>.mp4', poster: '/images/<id>/<file>.jpg', title: 'Demo video' },
 //   },
 //
-// Video URLs may be YouTube, Vimeo, Loom, or a direct .mp4/.webm file; any other URL is shown as a link.
+// Put images in public/images/<project id>/ and videos in public/videos/<project id>/.
+// Entries whose file does not exist yet are skipped at runtime: a card with no loadable image
+// shows its labelled illustration and the modal hides the video. Dropping the file in at the
+// listed path is all that is needed to make it appear.
+// video.src may also be a YouTube, Vimeo, or Loom URL, which is embedded instead.
 export const PROJECTS = [
   {
     id: 'causora',
     index: '01',
     title: 'Causora',
-    category: 'AI-powered data pipeline incident investigation',
+    subtitle: 'Evidence-Aware RAG-Based Data Pipeline Incident Assistant',
     visual: 'causora',
     description:
-      'An AI-assisted investigation system that retrieves relevant incident logs, runbooks, and schema documentation to help investigate data pipeline failures.',
-    tech: ['Python'],
-    techNote: 'Python-based pipeline. Further stack details will be listed once the repository is published.',
-    focus: ['Retrieval', 'Incident investigation', 'Data pipelines'],
+      'An evidence-aware incident investigation system that retrieves relevant logs, runbooks, and schema documentation to help troubleshoot data pipeline failures.',
+    tech: ['Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'FastEmbed', 'BGE-small', 'Gemini API', 'Streamlit', 'Docker'],
+    focus: ['Retrieval-augmented generation', 'Incident investigation', 'Data pipelines'],
     highlight: { value: '79.5%', label: 'Hit@5' },
-    status: 'Coming to GitHub',
     overview:
-      'Causora is an AI-assisted investigation system for data pipeline failures. Rather than leaving engineers to search through scattered material, it retrieves the incident logs, runbooks, and schema documentation most relevant to a failure.',
+      'Causora is an evidence-aware incident assistant for data pipeline failures. Rather than leaving engineers to search through scattered material, it retrieves the incident logs, runbooks, and schema documentation most relevant to a failure and grounds its answers in that evidence.',
     problem:
       'When a data pipeline fails, the context needed to diagnose it is spread across logs, operational runbooks, and schema documentation. Locating the right material is a slow first step in any investigation.',
     approach:
-      'A Python-based retrieval pipeline that surfaces relevant incident logs, runbooks, and schema documentation for a given failure. Retrieval was compared across four configurations, including error-linked retrieval.',
+      'A FastAPI service backed by PostgreSQL with pgvector. Documents are embedded locally with FastEmbed using the BGE-small model, the most relevant evidence is retrieved for each question, and the Gemini API generates an answer grounded in that evidence. A Streamlit interface sits on top, and the stack runs in Docker. Retrieval was compared across four configurations, including error-linked retrieval.',
     evaluation: {
       caption: 'Retrieval evaluation',
       note: 'Hit@5 is the share of questions for which a relevant document appears among the top five retrieved results.',
@@ -60,25 +62,39 @@ export const PROJECTS = [
         { value: '79.5%', label: 'Hit@5, error-linked retrieval' },
       ],
     },
-    media: { thumbnail: null, gallery: [], video: null },
-    links: [],
+    media: {
+      // PLACEHOLDERS: add the real Causora screenshots at these paths (rename freely, then
+      // update src, alt, and caption here). Add or remove entries to match your screenshots.
+      images: [
+        { src: '/images/causora/screenshot-1.png', alt: 'Causora application screenshot', caption: 'Causora screenshot 1' },
+        { src: '/images/causora/screenshot-2.png', alt: 'Causora application screenshot', caption: 'Causora screenshot 2' },
+        { src: '/images/causora/screenshot-3.png', alt: 'Causora application screenshot', caption: 'Causora screenshot 3' },
+      ],
+      // PLACEHOLDER: add the demo video (and optionally a poster frame) at these paths.
+      video: {
+        src: '/videos/causora/causora-demo.mp4',
+        poster: '/images/causora/demo-poster.png',
+        title: 'Causora demo video',
+      },
+    },
+    links: [{ type: 'github', label: 'Source on GitHub', href: 'https://github.com/Adititiix/Causora' }],
   },
   {
     id: 'hirelens',
     index: '02',
     title: 'HireLens AI',
-    category: 'AI-powered resume screening platform',
+    subtitle: 'AI-Powered Resume Screening Platform',
     visual: 'hirelens',
     description:
-      'An AI-powered resume analysis platform that combines semantic resume-job matching, skill-gap analysis, and ATS-oriented feedback to help candidates evaluate and improve their applications.',
-    tech: ['React.js', 'Python', 'FastAPI', 'Natural Language Processing', 'OCR', 'Sentence Transformers'],
+      'An AI-powered resume analysis platform that parses resumes, extracts skills, evaluates candidate-job compatibility through semantic matching, and identifies skill gaps with personalized improvement suggestions.',
+    tech: ['React', 'Node.js', 'MongoDB', 'Python', 'FastAPI', 'Sentence Transformers', 'NLP', 'OCR'],
     highlight: { value: '0.92s', label: 'Median latency' },
     overview:
-      'HireLens AI analyses a resume against a job description. It combines semantic resume-job matching, skill-gap analysis, and ATS-oriented feedback so candidates can evaluate and improve their applications.',
+      'HireLens AI analyses a resume against a job description. It parses the resume, extracts skills, scores candidate-job compatibility through semantic matching, and identifies skill gaps with personalized suggestions for improving the application.',
     problem:
       'Candidates often cannot tell how well a resume aligns with a specific role, which skills are missing, or how it may be read by applicant tracking systems.',
     approach:
-      'A React.js frontend backed by a Python and FastAPI service. Resume text is extracted with OCR, processed with natural language processing techniques, and compared to job requirements using Sentence Transformers for semantic matching. The results feed skill-gap analysis and ATS-oriented feedback.',
+      'A React frontend with a Node.js and MongoDB application layer, backed by a Python and FastAPI analysis service. Resume text is extracted with OCR, processed with natural language processing techniques, and compared to job requirements using Sentence Transformers for semantic matching. The results feed skill-gap analysis, ATS-oriented feedback, and an editor that pairs AI suggestions with a live PDF preview.',
     evaluation: {
       caption: 'Project benchmark',
       note: 'Measured on the project benchmark of 100 resumes. These figures describe that benchmark run, not guaranteed performance in every environment.',
@@ -89,14 +105,33 @@ export const PROJECTS = [
         { value: '1.43s', label: 'p95 processing latency' },
       ],
     },
-    media: { thumbnail: null, gallery: [], video: null },
+    media: {
+      images: [
+        {
+          src: '/images/hirelens/resume-analysis.png',
+          alt: 'HireLens AI results dashboard showing a 61% match score, an 81% ATS score, keyword coverage and section scores, and an ATS analysis of strong areas and major gaps',
+          caption: 'Resume analysis: match score, ATS score, keyword coverage, and skill analysis',
+        },
+        {
+          src: '/images/hirelens/skill-gap-analysis.png',
+          alt: 'HireLens AI skill gap analysis listing 10 matched, 2 partial, and 6 missing skills, beside an AI improvement suggestion for the skills section',
+          caption: 'Skill gap analysis: matched, partial, and missing skills with AI improvement suggestions',
+        },
+        {
+          src: '/images/hirelens/resume-editor.png',
+          alt: 'HireLens AI resume editor with a list of AI suggestions on the left and a live PDF preview of the resume on the right',
+          caption: 'Resume editor: AI suggestions beside a live PDF preview',
+        },
+      ],
+      video: null,
+    },
     links: [{ type: 'github', label: 'Source on GitHub', href: 'https://github.com/Adititiix/HireLens-AI' }],
   },
   {
     id: 'trustvault',
     index: '03',
     title: 'TrustVault',
-    category: 'Secure healthcare data sharing and research',
+    subtitle: 'Secure Healthcare Data Sharing and Research',
     visual: 'trustvault',
     description:
       'A secure healthcare data-sharing system designed around encrypted data exchange, session-based key management, and security monitoring.',
@@ -126,29 +161,77 @@ export const PROJECTS = [
       venue: 'IEEE 10th International Conference on Inventive Systems and Control (ICISC 2026)',
       href: LINKS.publication,
     },
-    media: { thumbnail: null, gallery: [], video: null },
+    // No screenshots yet, so the card keeps its illustration. Add entries to `images` to replace it.
+    media: { images: [], video: null },
     links: [
       { type: 'publication', label: 'IEEE Xplore paper', href: LINKS.publication },
       { type: 'github', label: 'Source on GitHub', href: 'https://github.com/vaishn4vi/TrustVault-Secure-Healthcare-System' },
     ],
   },
   {
-    id: 'pulsestream',
+    id: 'posesense',
     index: '04',
+    title: 'PoseSense',
+    subtitle: 'Real-Time Landmark-Based Pose Recognition',
+    label: 'Independent Computer Vision Project',
+    visual: 'posesense',
+    description:
+      'An interactive computer vision experiment that recognizes poses using MediaPipe landmarks and custom geometric feature matching. Implements normalized joint angles, distance-based features, multi-frame calibration with median aggregation, and temporal smoothing for more stable predictions.',
+    tech: ['Python', 'OpenCV', 'MediaPipe', 'Computer Vision', 'Feature Engineering'],
+    techNote:
+      'PoseSense is a geometry- and rules-based pose-matching system, not a separately trained machine-learning classifier.',
+    highlight: { value: '30', label: 'Calibration frames per pose' },
+    overview:
+      'PoseSense is an independent computer vision experiment that recognizes poses from a live webcam feed. Each pose is calibrated once from the user’s own movements, and live frames are then matched against those references using hand-written geometric features rather than a trained model.',
+    problem:
+      'Raw landmark coordinates change with where a person stands, how far they are from the camera, and frame-to-frame detection noise, so comparing them directly gives unstable and unreliable matches.',
+    approach:
+      'MediaPipe Holistic supplies pose, hand, and face landmarks for each frame. These are normalized to the shoulders and converted into angles, distances, finger states, and facial features, which are scored against calibrated reference poses. Confidence thresholds and temporal smoothing keep the reported pose stable and fall back to “unknown” instead of forcing a wrong match.',
+    details: [
+      'Uses MediaPipe Holistic to obtain pose, hand, and face landmarks.',
+      'Normalizes landmark coordinates using the shoulder midpoint and shoulder width.',
+      'Extracts joint angles, normalized distances, finger-extension states, and facial features.',
+      'Uses reference-based similarity scoring to match live poses against calibrated references.',
+      'Captures 30 valid feature frames during calibration and aggregates them using the median.',
+      'Uses configurable confidence thresholds to report unknown poses instead of forcing an incorrect match.',
+      'Uses temporal smoothing to reduce prediction flickering.',
+      'A geometry- and rules-based pose-matching system, not a separately trained machine-learning classifier.',
+    ],
+    media: {
+      // Optional: add screenshots here to cycle them on the card as well.
+      images: [],
+      // PLACEHOLDER: add the demo video and a poster frame at these paths. The poster is the card image.
+      video: {
+        src: '/videos/posesense/posesense-demo.mp4',
+        poster: '/images/posesense/posesense-poster.jpg',
+        title: 'PoseSense demo: recognizing poses in real time',
+      },
+    },
+    links: [{ type: 'github', label: 'Source on GitHub', href: 'https://github.com/Adititiix/Monkey-Pose-Classifier' }],
+  },
+  {
+    id: 'pulsestream',
+    index: '05',
     title: 'PulseStream',
-    category: 'Responsive company website',
+    subtitle: 'Responsive Web Application',
     visual: 'pulsestream',
     description:
-      'A responsive frontend website built with reusable components and a mobile-first layout, with an emphasis on usability and responsive presentation.',
-    tech: ['React.js', 'JavaScript', 'CSS'],
+      'Developed a responsive web application using reusable React components and a mobile-first design approach, with an interactive live comment feed and consistent cross-device experience.',
+    tech: ['React.js', 'JavaScript', 'HTML', 'CSS', 'Vercel'],
     highlight: { value: 'Live', label: 'Frontend demo' },
     overview:
-      'PulseStream is a frontend-only company website built in React.js. It is composed from reusable components and laid out mobile-first, with an emphasis on usability and responsive presentation.',
+      'PulseStream is an independent, responsive web application for browsing and watching live events, built in React.js. It is composed from reusable components and laid out mobile-first, and its event pages include an interactive live comment feed.',
     problem:
-      'A company website has to present clearly and stay usable across phones, tablets, and desktops without duplicated markup for each screen size.',
+      'An event platform has to stay clear and usable across phones, tablets, and desktops, including on interactive pages where video and a live comment feed share the screen.',
     approach:
-      'Built with React.js, JavaScript, and CSS. The interface is assembled from reusable components, and the layout is designed mobile-first and scaled up for larger screens. The project is a frontend website and does not include a backend.',
-    media: { thumbnail: null, gallery: [], video: null },
+      'Built with React.js, JavaScript, HTML, and CSS, and deployed on Vercel. The interface is assembled from reusable components and designed mobile-first, scaling from a stacked layout on phones to side-by-side video and comments on desktop. The live comment feed lets visitors post messages and emoji reactions alongside simulated incoming messages. The project is frontend-only and does not include a backend.',
+    media: {
+      images: [
+        // PLACEHOLDER: add the homepage screenshot at this path. Append more entries for extra screenshots.
+        { src: '/images/pulsestream/homepage.png', alt: 'PulseStream homepage', caption: 'Homepage' },
+      ],
+      video: null,
+    },
     links: [
       { type: 'demo', label: 'Live demo', href: 'https://pulsestream-6wfa.vercel.app/' },
       { type: 'github', label: 'Source on GitHub', href: 'https://github.com/Adititiix/Pulsestream' },
@@ -162,6 +245,7 @@ const P = {
   causora: 'Causora',
   hirelens: 'HireLens AI',
   trustvault: 'TrustVault',
+  posesense: 'PoseSense',
   pulsestream: 'PulseStream',
   briddlee: 'Briddlee internship',
   traan: 'Traan, Ultron 8.0',
@@ -176,7 +260,7 @@ export const SKILL_GROUPS = [
       // Skills with an empty usedIn list are confirmed skills that no project on this page uses yet;
       // the detail panel says so rather than implying a project association.
       { name: 'Java', logo: null, usedIn: [] },
-      { name: 'Python', logo: 'python', usedIn: [P.causora, P.hirelens, P.trustvault, P.briddlee] },
+      { name: 'Python', logo: 'python', usedIn: [P.causora, P.hirelens, P.trustvault, P.posesense, P.briddlee] },
       { name: 'JavaScript', logo: 'javascript', usedIn: [P.pulsestream] },
     ],
   },
@@ -213,7 +297,7 @@ export const SKILL_GROUPS = [
     skills: [
       { name: 'SQLite', logo: 'sqlite', usedIn: [P.trustvault] },
       { name: 'Firebase', logo: 'firebase', usedIn: [P.briddlee, P.traan] },
-      { name: 'MongoDB', logo: 'mongodb', usedIn: [] },
+      { name: 'MongoDB', logo: 'mongodb', usedIn: [P.hirelens] },
     ],
   },
   {
@@ -232,7 +316,7 @@ export const SKILL_GROUPS = [
     skills: [
       { name: 'Git', logo: 'git', usedIn: [P.hirelens, P.trustvault, P.pulsestream] },
       { name: 'GitHub', logo: 'github', usedIn: [P.hirelens, P.trustvault, P.pulsestream] },
-      { name: 'Docker', logo: 'docker', usedIn: [] },
+      { name: 'Docker', logo: 'docker', usedIn: [P.causora] },
       { name: 'AWS', logo: 'aws', usedIn: [] },
       { name: 'Vercel', logo: 'vercel', usedIn: [P.pulsestream, P.briddlee] },
       { name: 'Firebase deployment', logo: 'firebase', usedIn: [P.briddlee] },

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, Clock, X } from 'lucide-react';
+import { useLenis } from 'lenis/react';
 import ExternalLink from './ExternalLink.jsx';
-import { ProjectCover, ProjectGallery, ProjectVideo, getGalleryImages, resolveVideo } from './ProjectMedia.jsx';
+import { ProjectCover, ProjectGallery, ProjectVideo, getProjectImages, resolveVideo } from './ProjectMedia.jsx';
 
 const EXIT_MS = 220;
 
@@ -11,6 +12,15 @@ export default function ProjectModal({ project, onClose }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const [closing, setClosing] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  // Hold the page still behind the dialog; data-lenis-prevent below keeps the dialog scrollable.
+  const lenis = useLenis();
+  useEffect(() => {
+    if (!lenis) return undefined;
+    lenis.stop();
+    return () => lenis.start();
+  }, [lenis]);
 
   const requestClose = useCallback(() => {
     if (closing) return;
@@ -46,11 +56,15 @@ export default function ProjectModal({ project, onClose }) {
   };
 
   const titleId = `modal-${project.id}-title`;
-  const images = getGalleryImages(project);
+  // Same image list as the card carousel, so the two never drift apart.
+  const images = getProjectImages(project);
   const video = project.media?.video;
-  const embeddable = resolveVideo(video?.url)?.kind !== 'link' && Boolean(video?.url);
-  const links = video?.url
-    ? [...project.links, { type: 'video', label: 'Demo video', href: video.url }]
+  const resolved = resolveVideo(video?.src ?? video?.url);
+  // A missing or unplayable file drops the player, and the illustration can stand in instead.
+  const playable = Boolean(resolved) && resolved.kind !== 'link' && !videoFailed;
+  // External videos also get a link; local files are only offered through the player.
+  const links = resolved && resolved.kind !== 'file'
+    ? [...project.links, { type: 'video', label: 'Demo video', href: video.src ?? video.url }]
     : project.links;
 
   return (
@@ -58,6 +72,7 @@ export default function ProjectModal({ project, onClose }) {
       ref={dialogRef}
       className={`modal ${closing ? 'is-closing' : ''}`}
       aria-labelledby={titleId}
+      data-lenis-prevent
       onCancel={onCancel}
       onClick={onClick}
     >
@@ -65,8 +80,9 @@ export default function ProjectModal({ project, onClose }) {
         <header className="modal__head">
           <div>
             <p className="mono modal__kicker">
-              {project.index} / {project.category}
+              {project.index} / {project.subtitle}
             </p>
+            {project.label && <p className="modal__label mono">{project.label}</p>}
             <h2 id={titleId} className="modal__title">{project.title}</h2>
           </div>
           <button ref={closeRef} type="button" className="modal__close" onClick={requestClose} aria-label="Close project details">
@@ -75,10 +91,13 @@ export default function ProjectModal({ project, onClose }) {
         </header>
 
         <div className="modal__scroll">
+          {playable && <ProjectVideo video={video} title={project.title} headingId={`${titleId}-video`} onError={() => setVideoFailed(true)} />}
+
+          {/* Without a video, the illustration stands in if no screenshot is listed or none loads. */}
           {images.length > 0 ? (
-            <ProjectGallery images={images} title={project.title} />
+            <ProjectGallery images={images} title={project.title} fallback={playable ? null : <ProjectCover project={project} />} />
           ) : (
-            <ProjectCover project={project} />
+            !playable && <ProjectCover project={project} />
           )}
 
           {project.publication && (
@@ -108,6 +127,17 @@ export default function ProjectModal({ project, onClose }) {
               <p>{project.approach}</p>
             </section>
           </div>
+
+          {project.details && (
+            <section className="modal__section" aria-labelledby={`${titleId}-details`}>
+              <h3 id={`${titleId}-details`} className="modal__h">Technical details</h3>
+              <ul className="modal__list">
+                {project.details.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="modal__section" aria-labelledby={`${titleId}-tech`}>
             <h3 id={`${titleId}-tech`} className="modal__h">Confirmed technologies</h3>
@@ -144,13 +174,6 @@ export default function ProjectModal({ project, onClose }) {
               <p className="modal__note">No formal evaluation metrics are reported for this project.</p>
             )}
           </section>
-
-          {embeddable && (
-            <section className="modal__section" aria-labelledby={`${titleId}-video`}>
-              <h3 id={`${titleId}-video`} className="modal__h">Demo video</h3>
-              <ProjectVideo video={video} title={project.title} />
-            </section>
-          )}
 
           <section className="modal__section" aria-labelledby={`${titleId}-links`}>
             <h3 id={`${titleId}-links`} className="modal__h">Links</h3>

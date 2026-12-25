@@ -2,7 +2,7 @@ import { ArrowDown, FileText, Github, Linkedin } from 'lucide-react';
 import { LINKS } from '../data/content.js';
 
 const STATS = [
-  { value: '04', label: 'Projects' },
+  { value: '05', label: 'Projects' },
   { value: '01', label: 'IEEE publication' },
   { value: '01', label: 'Hackathon special mention' },
 ];

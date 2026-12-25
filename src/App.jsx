@@ -8,10 +8,12 @@ import NeuralBackground from './components/NeuralBackground.jsx';
 import Projects from './components/Projects.jsx';
 import Publications from './components/Publications.jsx';
 import Skills from './components/Skills.jsx';
+import SmoothScroll from './components/SmoothScroll.jsx';
 
 export default function App() {
   return (
     <>
+      <SmoothScroll />
       <NeuralBackground />
       <Nav />
       <main>
