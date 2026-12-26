@@ -63,18 +63,27 @@ export const PROJECTS = [
       ],
     },
     media: {
-      // PLACEHOLDERS: add the real Causora screenshots at these paths (rename freely, then
-      // update src, alt, and caption here). Add or remove entries to match your screenshots.
       images: [
-        { src: '/images/causora/screenshot-1.png', alt: 'Causora application screenshot', caption: 'Causora screenshot 1' },
-        { src: '/images/causora/screenshot-2.png', alt: 'Causora application screenshot', caption: 'Causora screenshot 2' },
-        { src: '/images/causora/screenshot-3.png', alt: 'Causora application screenshot', caption: 'Causora screenshot 3' },
+        {
+          src: '/images/causora/homepage.png',
+          alt: 'Causora chat home page with a short introduction, four example questions about pipeline failures, and a box for describing a failure',
+          caption: 'Chat home: ask why a task failed or start from an example question',
+        },
+        {
+          src: '/images/causora/ans_retrieval.png',
+          alt: 'Causora asking which of two matching shipments_sync failures the user means, with the incident ID and logged error shown for each',
+          caption: 'Incident retrieval: matching failures surfaced, with clarification when a question is ambiguous',
+        },
+        {
+          src: '/images/causora/runbooks_KnowledgeBase.png',
+          alt: 'Causora knowledge base filtered to 18 troubleshooting guides out of 118 documents, shown as a grid of runbook cards',
+          caption: 'Knowledge base: the runbooks, logs, incident reports, and schemas Causora can cite',
+        },
       ],
-      // PLACEHOLDER: add the demo video (and optionally a poster frame) at these paths.
       video: {
         src: '/videos/causora/causora-demo.mp4',
-        poster: '/images/causora/demo-poster.png',
         title: 'Causora demo video',
+        aspect: '1768 / 852',
       },
     },
     links: [{ type: 'github', label: 'Source on GitHub', href: 'https://github.com/Adititiix/Causora' }],

@@ -30,15 +30,16 @@ function Visual({ shots }) {
 // The lens hovers slightly while it is open. Its position is set here and used below, so the
 // ring and the picture inside it always move together. The screenshots themselves stay still.
 const hover = { a: 0, b: 0 };
+// Set by animate and picked up by the ambient call right after it, so each project keeps its own.
 let redraw = null;
 
 function animate(tl, q, { reveal: R, hold: H }) {
+  redraw = null;
   const images = q('[data-shot]');
   const captions = q('[data-caption]');
   const [lens] = q('[data-lens]');
   const view = lens.parentElement;
   tl.from(q('.shots__window'), { y: 90, rotation: 3, duration: R * 0.7, ease: 'power2.out' }, R * 0.3);
-  captions.slice(1).forEach((caption) => (caption.style.opacity = 0));
 
   const steps = images.length - 1;
   if (!steps) return;
@@ -70,13 +71,18 @@ function animate(tl, q, { reveal: R, hold: H }) {
     swaps.push(() => target.p > 0 && target.p < 0.98 && apply(target.p));
     tl.fromTo(target, { p: 0 }, { p: 1, duration: each, immediateRender: false }, from + each * i);
   });
+  // Setting up each swap also shows the caption before it, so only now settle on the first.
+  captions.forEach((caption, i) => (caption.style.opacity = i ? 0 : 1));
   redraw = () => swaps.forEach((swap) => swap());
 }
 
-const ambient = () => (seconds) => {
-  hover.a = turn(hover.a, seconds * 0.9);
-  hover.b = turn(hover.b, seconds * 0.7);
-  redraw?.();
+const ambient = () => {
+  const draw = redraw;
+  return (seconds) => {
+    hover.a = turn(hover.a, seconds * 0.9);
+    hover.b = turn(hover.b, seconds * 0.7);
+    draw?.();
+  };
 };
 
 export default { Visual, animate, ambient, field: 'orbit' };
